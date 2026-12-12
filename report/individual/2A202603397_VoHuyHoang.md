@@ -17,8 +17,6 @@ Các trace đã được gửi lên Langfuse và ảnh chụp nằm trong [`subm
 
 | Ví dụ | Trace ID | Bằng chứng |
 |---|---|---|
-| Example 2 — trace có tags `google-adk`, `cookbook` | `144eeae3433c536a832180819c35f413` | [Ảnh trace có tags](../../submission/evidence/CP1/cp1-example2-named-trace-tags.png) |
-| Example 3 — workflow researcher → writer | `af4c194c129fe630a38d14d0f26a4b4e` | [Ảnh hai agent và các lần gọi model](../../submission/evidence/CP1/cp1-example3-research-pipeline.png) |
 | Example 1 - tool call `say_hello` | `65d60497670bec5c5b67859643852fc6` | [Ảnh trace có span `say_hello`](../../submission/evidence/CP1/cp1-example1-tool-span.png) |
 | Example 2 - trace có tags `google-adk`, `cookbook` | `144eeae3433c536a832180819c35f413` | [Ảnh trace có tags](../../submission/evidence/CP1/cp1-example2-named-trace-tags.png) |
 | Example 3 - workflow researcher → writer | `af4c194c129fe630a38d14d0f26a4b4e` | [Ảnh hai agent và các lần gọi model](../../submission/evidence/CP1/cp1-example3-research-pipeline.png) |
