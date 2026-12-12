@@ -62,14 +62,14 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
-- Timeline (giờ, sự kiện, release ID):
-- Thay đổi trong hotfix (`diff` với v2):
-- Nguyên nhân gốc và chuỗi bằng chứng:
-- Nếu policy chỉ có ngưỡng tuyệt đối, lỗi này có bị bắt không? (dẫn số):
-- Override: reason, ticket. Override nên được kiểm soát thế nào:
-- Rollback: lệnh, thời gian thực hiện, vì sao nhanh hơn rollback code:
-- Phòng ngừa:
-- Link PR có check `eval-gate` đỏ: 
+- Timeline (GMT+7, 2026-12-12): 15:34 release `rel-12a021bbb2` bị gate FAIL/action `blocked`; 15:36 release `rel-fc9aef3260` override-promote v3; sau đó eval production v3 ghi report [`eval-after-override-v3.json`](../../submission/reports/eval-after-override-v3.json), xác nhận score `70.00%`; 15:40 release `rel-072070c111` rollback, production trở lại v2. Log: [`release-blocked.txt`](../../submission/evidence/CP5/release-blocked.txt), [`rollback.txt`](../../submission/evidence/CP5/rollback.txt); audit: [`audit_log.jsonl`](../../release/audit_log.jsonl).
+- Thay đổi trong hotfix (`diff` với v2): chỉ pinned field `params` đổi; `temperature` tăng từ `0.2` lên `1.0` (digest v2 `sha256:69a178264de9f654`, v3 `sha256:68f278877779482f`).
+- Nguyên nhân gốc và bằng chứng: với cùng 20 ticket, score giảm từ `81.67%` xuống `70.00%` (giảm `11.67` điểm phần trăm, gate cho phép tối đa `2`). Category giảm `90% → 85%`, priority `70% → 65%`, escalate `85% → 60%`. Ví dụ T008: dự đoán `escalate=true` dù gold là `false`, trace `f861024a311ec1eafa78a1f6349c8e61` ([ảnh Langfuse](../../submission/evidence/CP5/cp5-trace-T008.png)); T010 cũng dự đoán `true` thay vì `false`, trace `d6b6660ec07991c759bb49090a760d52` ([ảnh Langfuse](../../submission/evidence/CP5/cp5-trace-T010.png)). Candidate report: [`rel-12a021bbb2-candidate.json`](../../submission/reports/rel-12a021bbb2-candidate.json); gate report: [`rel-12a021bbb2-gate.json`](../../submission/reports/rel-12a021bbb2-gate.json).
+- Nếu policy chỉ có các ngưỡng tuyệt đối hiện tại, lỗi regression chất lượng này có thể lọt qua: JSON hợp lệ `100%` vẫn trên mức tối thiểu `95%`, tool error `0%` dưới mức tối đa `5%`; p95 và cost không đổi. Check tương đối `score_drop=0.1167 > 0.02` mới chặn được hotfix.
+- Override: release `rel-fc9aef3260` dùng `emergency-promotion-v1`, reason `Emergency override for incident INC-20261212-01 during the release drill; regression accepted temporarily for observation`, ticket `INC-20261212-01`; audit ghi action `override-promoted` và production chuyển sang v3. Override nên giới hạn theo allowlist, yêu cầu lý do/ticket, ghi actor/audit, thông báo người chịu trách nhiệm và đặt thời hạn rollback.
+- Rollback: `python src/run.py rollback --to-version 2 --reason "Rollback faulty v3 hotfix after observing regression" --ticket INC-20261212-01`; release `rel-072070c111` ghi lúc `15:40:24 GMT+7`. Registry xác nhận production -> v2, digest `sha256:69a178264de9f654`. Đây là thao tác dời nhãn tới version đã đăng ký, không cần sửa hoặc triển khai lại code, nên nhanh và khôi phục đúng bundle đã biết.
+- Phòng ngừa: gate so candidate với production baseline; bundle/version bất biến; không merge PR đỏ; override giới hạn allowlist, bắt buộc reason/ticket, actor và audit, kèm kế hoạch rollback.
+- Link PR có check `eval-gate` đỏ: PR #5 `Add generated v3 hotfix for review`; ảnh [`cp5-pr-red.png`](../../submission/evidence/CP5/cp5-pr-red.png) cho thấy `eval-gate / gate (pull_request)` thất bại. PR không được merge.
 
 ## 7. Bonus
 
