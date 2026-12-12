@@ -55,9 +55,10 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 | cost / item | $0.000064 | $0.000074 |
 
 - Đánh đổi cost/latency so với giới hạn trong policy: p95 tăng khoảng 2.51% (ratio `1.0251`, dưới giới hạn `1.3`); cost/item tăng khoảng 15.62% (ratio `1.1562`, dưới giới hạn `2.0`). Score tăng 10 điểm phần trăm; cả năm check gate đều PASS.
-- Release `paused` và `promoted`: release ID, đường dẫn evidence:
-- Link PR có check `eval-gate` xanh: https://github.com/ferr2764/K5-Track2-DAY26-VoHuyHoang-2A202603397-LLMOps-AgentOps-Release-Observability/pull/4/checks. Ảnh: [`cp4-pr-v2-eval-gate-green.png`](../../submission/evidence/CP4/cp4-pr-v2-eval-gate-green.png).
-- So sánh trace v1 và v2 trên cùng một ticket (trace ID):
+- Release `paused`: `rel-496d333e20`, judge coverage 75% ở baseline và candidate, dưới policy 90%; audit giữ production ở v1. Log: [`release-paused.txt`](../../submission/evidence/CP4/release-paused.txt); reports: [`baseline`](../../submission/reports/rel-496d333e20-baseline.json), [`candidate`](../../submission/reports/rel-496d333e20-candidate.json), [`gate`](../../submission/reports/rel-496d333e20-gate.json).
+- Release `promoted`: `rel-0b24cd19c3`, đủ 20/20 judge, gate PASS và production chuyển sang v2. Log: [`release-promoted.txt`](../../submission/evidence/CP4/release-promoted.txt); reports: [`baseline`](../../submission/reports/rel-0b24cd19c3-baseline.json), [`candidate`](../../submission/reports/rel-0b24cd19c3-candidate.json), [`gate`](../../submission/reports/rel-0b24cd19c3-gate.json). `status` xác nhận production là v2, digest `sha256:69a178264de9f654`.
+- Link PR có check `eval-gate` xanh: https://github.com/ferr2764/K5-Track2-DAY26-VoHuyHoang-2A202603397-LLMOps-AgentOps-Release-Observability/pull/4/checks. PR #4 chỉ đổi `v2.yaml`; ảnh check xanh: [`cp4-pr-v2-eval-gate-green.png`](../../submission/evidence/CP4/cp4-pr-v2-eval-gate-green.png).
+- So sánh cùng ticket `T014`: v1 trace `6ade61ba5d238a021097ab848c3e556a` dự đoán `escalate=true` (sai; gold là `false`), còn v2 trace `b71f2fcc5203f6fbe6f405f336e0c26a` dự đoán `escalate=false` (đúng). Ảnh Langfuse đặt hai trace cạnh nhau: [`cp4-trace-v1-vs-v2-T014.png`](../../submission/evidence/CP4/cp4-trace-v1-vs-v2-T014.png).
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
@@ -77,7 +78,7 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 
 ## 8. Khó khăn và cách xử lý
 
-- CP1 ban đầu gặp lỗi quota 429 và cấu hình cạnh workflow chưa khớp API ADK đã cài. Sau khi điều chỉnh cấu hình, script chạy hết bốn ví dụ. Không ghi API key trong báo cáo.
+- CP1 ban đầu gặp lỗi quota 429 và cấu hình cạnh workflow chưa khớp API ADK đã cài. Đã đổi qua key LiteLLM giải thưởng Hackathon.
 
 ## 9. Tự đánh giá
 
