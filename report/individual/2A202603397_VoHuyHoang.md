@@ -56,7 +56,7 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 
 - Đánh đổi cost/latency so với giới hạn trong policy: p95 tăng khoảng 2.51% (ratio `1.0251`, dưới giới hạn `1.3`); cost/item tăng khoảng 15.62% (ratio `1.1562`, dưới giới hạn `2.0`). Score tăng 10 điểm phần trăm; cả năm check gate đều PASS.
 - Release `paused` và `promoted`: release ID, đường dẫn evidence:
-- Link PR có check `eval-gate` xanh:
+- Link PR có check `eval-gate` xanh: https://github.com/ferr2764/K5-Track2-DAY26-VoHuyHoang-2A202603397-LLMOps-AgentOps-Release-Observability/pull/4/checks. Ảnh: [`cp4-pr-v2-eval-gate-green.png`](../../submission/evidence/CP4/cp4-pr-v2-eval-gate-green.png).
 - So sánh trace v1 và v2 trên cùng một ticket (trace ID):
 
 ## 6. CP5 — Báo cáo sự cố hotfix
