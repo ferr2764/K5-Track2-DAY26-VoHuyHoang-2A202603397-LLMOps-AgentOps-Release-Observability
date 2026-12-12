@@ -1,4 +1,4 @@
-﻿# Báo cáo cá nhân · Day26 Release gate — VoHuyHoang-2A202603397
+﻿# Báo cáo cá nhân · Day26 Release gate - VoHuyHoang-2A202603397
 
 > Nhận định trong báo cáo cần dựa trên trace, report và audit của chính mình. Không đưa API key hoặc dữ liệu cá nhân thật vào báo cáo.
 
@@ -8,41 +8,43 @@
 - MSSV: 2A202603397
 - Email: 26ai.hoangvh4@vinuni.edu.vn
 - Link repository: https://github.com/ferr2764/K5-Track2-DAY26-VoHuyHoang-2A202603397-LLMOps-AgentOps-Release-Observability
-- Dataset version: Chưa chạy eval CP2.
+- Dataset version: `ds-80c913e82a` (20 ticket; báo cáo baseline có judge coverage 100%).
 - Hệ điều hành / Python: Windows 11 / Python 3.12.10
 
-## 2. CP1 — Trace agent ADK
+## 2. CP1 - Trace agent ADK
 
 Các trace đã được gửi lên Langfuse và ảnh chụp nằm trong [`submission/evidence/CP1/`](../../submission/evidence/CP1/).
 
 | Ví dụ | Trace ID | Bằng chứng |
 |---|---|---|
-| Example 1 — tool call `say_hello` | `65d60497670bec5c5b67859643852fc6` | [Ảnh trace có span `say_hello`](../../submission/evidence/CP1/cp1-example1-tool-span.png) |
 | Example 2 — trace có tags `google-adk`, `cookbook` | `144eeae3433c536a832180819c35f413` | [Ảnh trace có tags](../../submission/evidence/CP1/cp1-example2-named-trace-tags.png) |
 | Example 3 — workflow researcher → writer | `af4c194c129fe630a38d14d0f26a4b4e` | [Ảnh hai agent và các lần gọi model](../../submission/evidence/CP1/cp1-example3-research-pipeline.png) |
-| Example 4 — score user feedback | `f8de10ff19d9ae2d77a609c09588600e` | [Ảnh trace `adk-request`, score `user-feedback: 1.00`](../../submission/evidence/CP1/cp1-example4-user-feedback-score.png) |
+| Example 1 - tool call `say_hello` | `65d60497670bec5c5b67859643852fc6` | [Ảnh trace có span `say_hello`](../../submission/evidence/CP1/cp1-example1-tool-span.png) |
+| Example 2 - trace có tags `google-adk`, `cookbook` | `144eeae3433c536a832180819c35f413` | [Ảnh trace có tags](../../submission/evidence/CP1/cp1-example2-named-trace-tags.png) |
+| Example 3 - workflow researcher → writer | `af4c194c129fe630a38d14d0f26a4b4e` | [Ảnh hai agent và các lần gọi model](../../submission/evidence/CP1/cp1-example3-research-pipeline.png) |
+| Example 4 - score user feedback | `f8de10ff19d9ae2d77a609c09588600e` | [Ảnh trace `adk-request`, score `user-feedback: 1.00`](../../submission/evidence/CP1/cp1-example4-user-feedback-score.png) |
 
 Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậy OTel context được giữ khi ADK thực thi và các thuộc tính do `propagate_attributes` đặt có thể gắn vào trace. Ảnh Example 2 cho thấy hai tags `google-adk` và `cookbook`.
 
 **Kết quả chạy:** script chạy hết bốn ví dụ; Example 3 in đầu ra của researcher và writer; Example 4 in trace ID `f8de10ff19d9ae2d77a609c09588600e`. Lần chạy trước từng gặp giới hạn Gemini 429 và khác biệt cú pháp `Workflow.edges`; sau đó CP1 chạy thành công qua endpoint OpenAI-compatible với LiteLLM.
 
-## 3. CP2 — Release unit và baseline
+## 3. CP2 - Release unit và baseline
 
 - Digest của v1: `sha256:417e8368e80dc27a` (registry v1, model `logix-mini`).
 - Dataset: `ds-80c913e82a`, 20 ticket, judge coverage 100%.
 - Trường trong digest: `model`, `params`, `prompt`, `tools`, vì chúng quyết định hành vi trợ lý. Metadata như `name`, `description`, `commit_message` không nằm trong digest vì không thay đổi hành vi. JSON được chuẩn hóa theo thứ tự key để digest không đổi chỉ vì thứ tự khai báo khác nhau.
 - Metric baseline từ [`eval-v1-417e8368.json`](../../submission/reports/eval-v1-417e8368.json): score `71.67%`; category accuracy `90%`; priority accuracy `70%`; escalate accuracy `55%`; JSON hợp lệ `100%`; tool error `0%`; p95 latency `1082.3 ms`; cost/item `$0.000064`.
-- Field yếu nhất là `escalate` (55%). Hai ví dụ sai trong report: ticket `T008`, output dự đoán `escalate=true` trong khi nhãn đúng là `false`, trace `4493c542bdb3dff4afce958b677fbe42`; ticket `T010`, output cũng dự đoán `escalate=true` trong khi nhãn đúng là `false`, trace `91abda41a0df7643dd4823e92dd6dd9c`. Có thể mở hai trace này trong Langfuse theo trace ID.
+- Field yếu nhất là `escalate` (55%). Hai ví dụ sai trong report: ticket `T008`, output dự đoán `escalate=true` trong khi nhãn đúng là `false`, trace `4493c542bdb3dff4afce958b677fbe42`; ticket `T010`, output cũng dự đoán `escalate=true` trong khi nhãn đúng là `false`, trace `91abda41a0df7643dd4823e92dd6dd9c`. Ảnh [trace T008 với metadata version v1](../../submission/evidence/CP2/cp2-langfuse-v1-trace-metadata.png) xác nhận version `v1-417e8368`, digest và dataset; ảnh [danh sách trace đã lọc theo user ID](../../submission/evidence/CP2/cp2-langfuse-filter-v1.png) cho thấy các trace baseline/candidate trong lần eval. Có thể mở T008/T010 theo trace ID trên project Langfuse để đối chiếu input và output.
 - Nếu sửa `v1.yaml` sau khi đăng ký, CLI sẽ tính digest mới và dừng khi thấy digest không khớp registry; `eval --label production` không chạy trên file đã bị sửa. Đây là điều cần có để version đã phát hành luôn trỏ tới đúng nội dung cấu hình cũ; muốn thay đổi phải tạo bundle/version mới.
 
-## 4. CP3 — Eval gate
+## 4. CP3 - Eval gate
 
 - Lần INCONCLUSIVE: chạy `eval --bundle release/bundles/v1.yaml --limit 10`, sau đó gate report đó với baseline `eval-v1-417e8368.json`. Kết quả `INCONCLUSIVE` vì candidate chỉ có 10 mẫu, thấp hơn `min_samples: 15`; log: [`gate-inconclusive.txt`](../../submission/evidence/CP3/gate-inconclusive.txt), report: [`gate-inconclusive.json`](../../submission/reports/gate-inconclusive.json).
 - Lần thử với bundle `scratch/`: đổi temperature từ `0.2` lên `1.0` trong `scratch/v1-temp.yaml`; candidate có digest `sha256:1d133cb06a51e266`, 20 mẫu và coverage 100%. Kết quả `FAIL`: `score_drop` là `0.0500`, vượt ngưỡng `0.0200`. Bốn check còn lại đạt: JSON hợp lệ `1.0000 >= 0.95`, tool error `0.0000 <= 0.05`, p95 latency ratio `1.0000 <= 1.3`, cost ratio `1.0000 <= 2.0`. Score giảm từ baseline `71.67%` xuống `66.67%`; log: [`gate-temp.txt`](../../submission/evidence/CP3/gate-temp.txt), report: [`gate-temp.json`](../../submission/reports/gate-temp.json).
 - `INCONCLUSIVE` nghĩa là chưa đủ bằng chứng để quyết định, còn `FAIL` nghĩa là đã đủ mẫu/coverage nhưng một hay nhiều check vi phạm policy. Không thể coi `INCONCLUSIVE` là PASS vì thiếu dữ liệu không chứng minh candidate an toàn.
 - `score_drop` được so với production baseline để phát hiện regression so với chất lượng đang chạy. Trong lần này candidate giảm 5 điểm phần trăm, lớn hơn mức giảm tối đa 2 điểm phần trăm cho phép, dù các metric latency và cost không đổi.
 
-## 5. CP4 — Candidate và phát hành
+## 5. CP4 - Candidate và phát hành
 
 - Trong `v2.yaml`, bổ sung quy tắc escalation để phân biệt ticket cần xử lý khẩn cấp/đơn hỏng/giao trễ nghiêm trọng/cần nhân viên can thiệp với câu hỏi thông tin chung. Thay đổi nhắm vào field yếu nhất ở CP2 là `escalate`.
 - Kết quả CI local so với baseline production (20 ticket, cùng dataset `ds-80c913e82a`):
@@ -60,9 +62,9 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 - Link PR có check `eval-gate` xanh: https://github.com/ferr2764/K5-Track2-DAY26-VoHuyHoang-2A202603397-LLMOps-AgentOps-Release-Observability/pull/4/checks. PR #4 chỉ đổi `v2.yaml`; ảnh check xanh: [`cp4-pr-v2-eval-gate-green.png`](../../submission/evidence/CP4/cp4-pr-v2-eval-gate-green.png).
 - So sánh cùng ticket `T014`: v1 trace `6ade61ba5d238a021097ab848c3e556a` dự đoán `escalate=true` (sai; gold là `false`), còn v2 trace `b71f2fcc5203f6fbe6f405f336e0c26a` dự đoán `escalate=false` (đúng). Ảnh Langfuse đặt hai trace cạnh nhau: [`cp4-trace-v1-vs-v2-T014.png`](../../submission/evidence/CP4/cp4-trace-v1-vs-v2-T014.png).
 
-## 6. CP5 — Báo cáo sự cố hotfix
+## 6. CP5 - Báo cáo sự cố hotfix
 
-- Timeline (GMT+7, 2026-12-12): 15:34 release `rel-12a021bbb2` bị gate FAIL/action `blocked`; 15:36 release `rel-fc9aef3260` override-promote v3; sau đó eval production v3 ghi report [`eval-after-override-v3.json`](../../submission/reports/eval-after-override-v3.json), xác nhận score `70.00%`; 15:40 release `rel-072070c111` rollback, production trở lại v2. Log: [`release-blocked.txt`](../../submission/evidence/CP5/release-blocked.txt), [`rollback.txt`](../../submission/evidence/CP5/rollback.txt); audit: [`audit_log.jsonl`](../../release/audit_log.jsonl).
+- Timeline (GMT+7, 2026-12-12): 15:34 release `rel-12a021bbb2` bị gate FAIL/action `blocked`; 15:36 release `rel-fc9aef3260` override-promote v3; sau đó eval production v3 ghi report [`eval-after-override-v3.json`](../../submission/reports/eval-after-override-v3.json), xác nhận score `70.00%`; 15:40 release `rel-072070c111` rollback, production trở lại v2. Bằng chứng gồm log [`release-blocked.txt`](../../submission/evidence/CP5/release-blocked.txt), [`rollback.txt`](../../submission/evidence/CP5/rollback.txt), audit [`audit_log.jsonl`](../../release/audit_log.jsonl) và báo cáo eval sau override. `release-override.txt` hiện lưu lần thử lặp bị từ chối vì candidate đã là production, nên không dùng làm bằng chứng cho lần override thành công; bản ghi audit `rel-fc9aef3260` là bằng chứng của lần đó.
 - Thay đổi trong hotfix (`diff` với v2): chỉ pinned field `params` đổi; `temperature` tăng từ `0.2` lên `1.0` (digest v2 `sha256:69a178264de9f654`, v3 `sha256:68f278877779482f`).
 - Nguyên nhân gốc và bằng chứng: với cùng 20 ticket, score giảm từ `81.67%` xuống `70.00%` (giảm `11.67` điểm phần trăm, gate cho phép tối đa `2`). Category giảm `90% → 85%`, priority `70% → 65%`, escalate `85% → 60%`. Ví dụ T008: dự đoán `escalate=true` dù gold là `false`, trace `f861024a311ec1eafa78a1f6349c8e61` ([ảnh Langfuse](../../submission/evidence/CP5/cp5-trace-T008.png)); T010 cũng dự đoán `true` thay vì `false`, trace `d6b6660ec07991c759bb49090a760d52` ([ảnh Langfuse](../../submission/evidence/CP5/cp5-trace-T010.png)). Candidate report: [`rel-12a021bbb2-candidate.json`](../../submission/reports/rel-12a021bbb2-candidate.json); gate report: [`rel-12a021bbb2-gate.json`](../../submission/reports/rel-12a021bbb2-gate.json).
 - Nếu policy chỉ có các ngưỡng tuyệt đối hiện tại, lỗi regression chất lượng này có thể lọt qua: JSON hợp lệ `100%` vẫn trên mức tối thiểu `95%`, tool error `0%` dưới mức tối đa `5%`; p95 và cost không đổi. Check tương đối `score_drop=0.1167 > 0.02` mới chặn được hotfix.
@@ -71,21 +73,28 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 - Phòng ngừa: gate so candidate với production baseline; bundle/version bất biến; không merge PR đỏ; override giới hạn allowlist, bắt buộc reason/ticket, actor và audit, kèm kế hoạch rollback.
 - Link PR có check `eval-gate` đỏ: PR #5 `Add generated v3 hotfix for review`; ảnh [`cp5-pr-red.png`](../../submission/evidence/CP5/cp5-pr-red.png) cho thấy `eval-gate / gate (pull_request)` thất bại. PR không được merge.
 
+**Trạng thái nộp CP5:** các ảnh/log CP5 và registry/audit/reports đã có trong `main`. Theo danh sách bundle được commit trên `main`, `release/bundles/v3-hotfix.yaml` chưa có; bundle đó vẫn thuộc PR #5 đang đỏ và không được merge. Nếu yêu cầu nộp bắt buộc bundle do `make-fault` sinh nằm trên `main`, cần đưa đúng file bundle sang một PR nộp riêng có check xanh mà không làm hợp thức hóa/merge PR hotfix đỏ.
+
 ## 7. Bonus
 
-- B1 — Canary:
-- B2 — Drift:
+- B1 - Canary:
+- B2 - Drift:
 
 ## 8. Khó khăn và cách xử lý
 
-- CP1 ban đầu gặp lỗi quota 429 và cấu hình cạnh workflow chưa khớp API ADK đã cài. Đã đổi qua key LiteLLM giải thưởng Hackathon.
+- CP1 ban đầu gặp giới hạn Gemini 429 và khác biệt API `Workflow/Edge` giữa ví dụ và phiên bản ADK cài trong môi trường. Đã kiểm tra schema thực tế của `Edge`, điều chỉnh workflow theo API đang cài, rồi dùng LiteLLM qua endpoint OpenAI-compatible để chạy đủ bốn ví dụ và gửi trace lên Langfuse.
+- CP3: candidate chỉ có 10 mẫu được đánh dấu INCONCLUSIVE; một candidate thử nghiệm đủ 20 mẫu bị FAIL vì score giảm 5 điểm phần trăm, vượt ngưỡng 2 điểm. Điều này giúp phân biệt thiếu dữ liệu với regression đã được xác nhận.
+- CP5: lần release đầu bị PAUSED do judge coverage 75%, nên chạy lại với timeout mặc định để đủ coverage. Hotfix sau đó bị chặn bởi score-drop; override chỉ dùng trong drill với ticket `INC-20261212-01`, được ghi audit và rollback về v2.
 
 ## 9. Tự đánh giá
 
-- Điểm tự chấm theo `RUBRIC.md`:
-- Điều học được nhiều nhất:
+- Điểm tự chấm tạm tính theo `RUBRIC.md`: 96/100
+
+- Điều học được nhiều nhất: release cần so candidate với baseline và yêu cầu đủ coverage; một bản có JSON hợp lệ, không lỗi tool và latency/cost ổn vẫn có thể nguy hiểm nếu chất lượng giảm. Digest và version bất biến cho biết chính xác cấu hình nào được đánh giá; audit cho phép theo dõi promote, override và rollback. Trong drill này gate chặn v3 khi score giảm 11.67 điểm, còn rollback chỉ cần chuyển nhãn production về version 2.
 
 ## 10. Tài liệu tham khảo
 
+- Tài liệu lab trong repository: [`README.md`](../../README.md), [`CHECKPOINTS.md`](../../CHECKPOINTS.md), [`RUBRIC.md`](../../RUBRIC.md), [`SUBMISSION.md`](../../SUBMISSION.md).
+- Google ADK và Langfuse theo cấu hình CP1 trong [`src/part1_adk_tracing.py`](../../src/part1_adk_tracing.py); kết quả thực nghiệm được dẫn bằng trace ID và ảnh evidence ở các phần trên.
 
 
