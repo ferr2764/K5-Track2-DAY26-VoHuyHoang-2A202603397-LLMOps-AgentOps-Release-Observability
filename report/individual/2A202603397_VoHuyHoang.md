@@ -75,8 +75,19 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 
 ## 7. Bonus
 
-- B1 - Canary:
-- B2 - Drift:
+### B1 - Canary sticky theo session
+
+`StickyRouter` chỉ băm `session_id` theo tỷ lệ canary hiện tại khi session xuất hiện lần đầu, rồi lưu cohort trong `assignments`. Các lượt tiếp theo luôn lấy cohort đã lưu, kể cả khi tăng tỷ lệ canary. Vì vậy hash ổn định một mình chưa đủ: cùng một bucket có thể nằm ngoài ngưỡng 5% nhưng nằm trong ngưỡng 25%; nếu so lại bucket ở mỗi lượt, session đang mở sẽ đổi bundle giữa chừng. `abort()` đặt tỷ lệ về 0, chặn session mới vào canary và trả về danh sách session canary hiện tại theo thứ tự để drain; session đang mở vẫn giữ cohort cho tới khi kết thúc.
+
+Đã thêm ba test riêng trong [`tests/test_my_canary.py`](../../tests/test_my_canary.py): giữ cohort khi tăng tỷ lệ, abort/drain và đưa session mới về stable, giải phóng assignment khi session kết thúc. Chạy test bonus: `9 passed` (gồm test canary và PSI).
+
+### B2 - Drift đầu vào
+
+Chạy `python src/run.py drift`: PSI giữa phân phối category main của tôi và peak là **0.1438 (`watch`)**. Category `giao_tre` tăng từ 45.0% lên 57.5%, `hang_hong` giảm từ 15.0% xuống 5.0%; các category còn lại thay đổi ít hoặc không đổi. Log: [`drift.txt`](../../submission/evidence/B2/drift.txt).
+
+Chạy `python src/run.py eval --label production --dataset peak`: report [`eval-v2-peak-B2.json`](../../submission/reports/eval-v2-peak-B2.json) có 20/20 ticket được chấm. So với baseline main v2 trong CP4, score giảm **81.7% → 78.3%**; category accuracy **90% → 80%**, priority **70% → 75%**, escalate **85% → 80%**, JSON hợp lệ **100% → 90%**. p95 latency là **1103 ms** so với 1110 ms và cost/item giữ ở **$0.000074**. Bundle production vẫn là v2; những thay đổi metric này xuất hiện khi phân phối dữ liệu đổi.
+
+Ngưỡng cảnh báo theo bài: PSI dưới 0.1 là stable, 0.1–0.2 là watch, trên 0.2 là drift đáng kể. Để hạn chế báo động giả, nên yêu cầu PSI vượt ngưỡng trong nhiều cửa sổ liên tiếp và kiểm tra metric trên dữ liệu mới trước khi hành động. Lần eval peak này không gửi được trace vì môi trường chặn kết nối Langfuse; report offline vẫn được lưu để đối chiếu metric.
 
 ## 8. Khó khăn và cách xử lý
 
