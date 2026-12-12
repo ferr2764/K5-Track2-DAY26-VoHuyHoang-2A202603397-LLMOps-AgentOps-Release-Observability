@@ -64,7 +64,63 @@ def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline
        production_version_after = version đang giữ nhãn production SAU khi xử lý xong.
     """
     # TODO CP4: hoàn thành hàm này.
-    raise NotImplementedError("TODO CP4: decide_and_record")
+        # Mỗi candidate được đăng ký thành version bất biến.
+    candidate_entry = registry.register(candidate)
+
+    decision = gate_result.get("decision")
+    if decision not in {"PASS", "FAIL", "INCONCLUSIVE"}:
+        raise ValueError(f"Gate decision không hợp lệ: {decision}")
+
+    # Nếu có truyền override thì luôn kiểm tra tên, lý do và ticket.
+    if override is not None:
+        valid_name = override.get("name") in policy.get("allowed_overrides", [])
+        valid_reason = isinstance(override.get("reason"), str) and bool(override["reason"].strip())
+        valid_ticket = isinstance(override.get("ticket"), str) and bool(override["ticket"].strip())
+
+        if not (valid_name and valid_reason and valid_ticket):
+            raise ValueError("Override cần tên được policy cho phép, reason và ticket không rỗng.")
+
+    if decision == "PASS":
+        action = "promoted"
+        registry.set_label(
+            candidate_entry["version"],
+            "production",
+            reason=f"gate PASS ({release_id})",
+        )
+    elif override is not None:
+        action = "override-promoted"
+        registry.set_label(
+            candidate_entry["version"],
+            "production",
+            reason=f"override: {override['reason']} ({override['ticket']})",
+        )
+    elif decision == "FAIL":
+        action = "blocked"
+    else:
+        action = "paused"
+
+    production = registry.by_label("production")
+
+    record = {
+        "release_id": release_id,
+        "timestamp": now(),
+        "actor": actor,
+        "stage": "production",
+        "decision": decision,
+        "action": action,
+        "candidate_version": candidate_entry["version"],
+        "candidate_digest": candidate_entry["digest"],
+        "baseline_version": baseline_entry["version"],
+        "baseline_digest": baseline_entry["digest"],
+        "policy_version": policy["policy_version"],
+        "dataset_version": dataset_version,
+        "evidence": evidence,
+        "override": dict(override) if override is not None else None,
+        "production_version_after": production["version"],
+    }
+
+    append_audit(audit_path, record)
+    return record
 
 
 # ---------------------------------------------------------------------------
